@@ -1,0 +1,42 @@
+
+name: Generar APK LectorDialogos
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'LectorDialogos-reparado.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip -o LectorDialogos-reparado.zip -d proyecto
+          find proyecto -name gradlew -type f
+
+      - name: Compilar APK
+        run: |
+          GRADLEW=$(find proyecto -name gradlew -type f | head -n 1)
+          test -n "$GRADLEW"
+          cd "$(dirname "$GRADLEW")"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LectorDialogos-APK
+          path: proyecto/**/build/outputs/apk/debug/*.apk
