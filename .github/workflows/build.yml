@@ -1,4 +1,3 @@
-
 name: Generar APK LectorDialogos
 
 on:
@@ -30,6 +29,10 @@ jobs:
       - name: Descomprimir proyecto
         run: unzip -o LectorDialogos-reparado.zip -d proyecto
 
+      - name: Corregir compatibilidad Java
+        run: |
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' proyecto/LectorDialogos/app/build.gradle.kts
+
       - name: Compilar APK
         run: |
           cd proyecto/LectorDialogos
@@ -40,4 +43,3 @@ jobs:
         with:
           name: LectorDialogos-APK
           path: proyecto/LectorDialogos/app/build/outputs/apk/debug/*.apk
-          
